@@ -32,4 +32,4 @@ void registerExpressionRegion(ExpressionRegion r);
 /// Return the set of currently reachable symbolic expressions.
 std::set<SymExpr> collectReachableExpressions();
 
-#endif
+#endif // GARBAGECOLLECTION_H

@@ -20,9 +20,7 @@
 #include <cassert>
 #include <cstring>
 #include <map>
-
 #include <Runtime.h>
-
 #include <z3.h>
 
 //
@@ -224,4 +222,4 @@ template <typename T> bool isConcrete(T *addr, size_t nbytes) {
                      [](SymExpr expr) { return (expr == nullptr); });
 }
 
-#endif
+#endif // SHADOW_H

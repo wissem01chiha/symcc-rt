@@ -1,3 +1,6 @@
+>[!CAUTION]
+> symcc-rt is maintained as a part of [symcc](https://github.com/wissem01chiha/symcc) fork
+
 # SymCC Runtime
 
 SymCC Runtime exposes a standard set of functions usable in different Symbolic

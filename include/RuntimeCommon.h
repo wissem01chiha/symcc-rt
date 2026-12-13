@@ -234,4 +234,4 @@ void symcc_set_test_case_handler(TestCaseHandler handler);
 
 #undef nullable
 
-#endif
+#endif // RUNTIMECOMMON_H

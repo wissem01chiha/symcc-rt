@@ -84,4 +84,4 @@ extern Config g_config;
 /// variable used for configuration cannot be interpreted.
 void loadConfig();
 
-#endif
+#endif // CONFIG_H

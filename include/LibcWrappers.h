@@ -22,4 +22,4 @@
 /// to symbolic input.
 void initLibcWrappers();
 
-#endif
+#endif // LIBCWRAPPERS_H
