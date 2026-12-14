@@ -14,11 +14,9 @@
 // along with SymCC. If not, see <https://www.gnu.org/licenses/>.
 
 #include "GarbageCollection.h"
-
-#include <vector>
-
 #include <Runtime.h>
 #include <Shadow.h>
+#include <vector>
 
 /// A list of memory regions that are known to contain symbolic expressions.
 std::vector<ExpressionRegion> expressionRegions;

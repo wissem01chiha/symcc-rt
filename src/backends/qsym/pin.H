@@ -22,8 +22,8 @@
 //
 
 #include <cstdint>
-#include <string>
 #include <sstream>
+#include <string>
 
 using namespace std;
 
@@ -37,7 +37,7 @@ typedef uint64_t __uint64;
 typedef uintptr_t ADDRINT;
 
 /// Return the hex representation of a number.
-template<typename T> string hexstr(T arg) {
+template <typename T> string hexstr(T arg) {
   stringstream stream;
   stream << hex << arg;
   return stream.str();

@@ -13,8 +13,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with the SymCC runtime. If not, see <https://www.gnu.org/licenses/>.
 
-#include <Runtime.h>
-
+#include "Runtime.h"
 #include <algorithm>
 #include <atomic>
 #include <cassert>
@@ -23,11 +22,9 @@
 #include <iostream>
 #include <set>
 #include <vector>
-
 #ifndef NDEBUG
 #include <chrono>
 #endif
-
 #include "Config.h"
 #include "GarbageCollection.h"
 #include "LibcWrappers.h"

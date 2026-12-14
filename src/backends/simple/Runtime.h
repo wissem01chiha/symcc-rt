@@ -19,6 +19,6 @@
 #include <z3.h>
 
 typedef Z3_ast SymExpr;
-#include <RuntimeCommon.h>
+#include "RuntimeCommon.h"
 
-#endif
+#endif // RUNTIME_H

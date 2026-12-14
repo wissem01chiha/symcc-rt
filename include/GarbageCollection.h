@@ -16,8 +16,8 @@
 #ifndef GARBAGECOLLECTION_H
 #define GARBAGECOLLECTION_H
 
-#include <utility>
 #include <set>
+#include <utility>
 
 #include <Runtime.h>
 

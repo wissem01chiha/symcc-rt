@@ -3,10 +3,26 @@
 
 # SymCC Runtime
 
-SymCC Runtime exposes a standard set of functions usable in different Symbolic
-Execution-related projects as a backend linkable statically and dynamically.
+[![Compile SymCC RT](https://github.com/wissem01chiha/symcc-rt/actions/workflows/run_tests.yml/badge.svg)](https://github.com/wissem01chiha/symcc-rt/actions/workflows/run_tests.yml)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/wissem01chiha/symcc-rt/main.svg)](https://results.pre-commit.ci/latest/github/wissem01chiha/symcc-rt/main)
+
+SymCC Runtime exposes a standard set of functions usable in different symbolic execution-related projects as a backend linkable statically and dynamically.
 
 ## Build
+
+Starting from symcc-rt 
+
+###  Configure Options
+
+- Z3_VERSION
+- Z3_TRUST_SYSTEM_VERSION
+- LLVM_VERSION
+- LLVM_TRUST_SYSTEM_VERSION
+  
+- SYMCC_RT_BACKEND
+  
+>[!NOTE]
+> Qsym backend is npot supported for on windows platform 
 
 To compile `symcc-rt`, run:
 
@@ -35,22 +51,7 @@ points to the last commit for which `symcc-rt` was the `runtime` subdirectory of
   [SymCC](https://github.com/eurecom-s3/symcc) IDs.
 - `symcc-rt` is imported as a submodule in SymCC.
 
-## Citation
 
-If you wish to use this in your scientific work, please cite the SymCC paper:
-``` bibtex
-@inproceedings {poeplau2020symcc,
-  author =       {Sebastian Poeplau and Aurélien Francillon},
-  title =        {Symbolic execution with {SymCC}: Don't interpret, compile!},
-  booktitle =    {29th {USENIX} Security Symposium ({USENIX} Security 20)},
-  isbn =         {978-1-939133-17-5},
-  pages =        {181--198},
-  year =         2020,
-  url =          {https://www.usenix.org/conference/usenixsecurity20/presentation/poeplau},
-  publisher =    {{USENIX} Association},
-  month =        aug,
-}
-```
 
 More information on the paper is available
 [here](http://www.s3.eurecom.fr/tools/symbolic_execution/symcc.html).
@@ -95,3 +96,21 @@ licenses, and/or restrictions:
 | Program       | Directory           |
 |---------------|---------------------|
 | QSYM          | `backend/qsym/qsym` |
+
+## Citation
+
+If you wish to use this in your scientific work, please cite the SymCC paper:
+
+```bibtex
+@inproceedings {poeplau2020symcc,
+  author =       {Sebastian Poeplau and Aurélien Francillon},
+  title =        {Symbolic execution with {SymCC}: Don't interpret, compile!},
+  booktitle =    {29th {USENIX} Security Symposium ({USENIX} Security 20)},
+  isbn =         {978-1-939133-17-5},
+  pages =        {181--198},
+  year =         2020,
+  url =          {https://www.usenix.org/conference/usenixsecurity20/presentation/poeplau},
+  publisher =    {{USENIX} Association},
+  month =        aug,
+}
+```

@@ -16,11 +16,11 @@
 #ifndef SHADOW_H
 #define SHADOW_H
 
+#include "Runtime.h"
 #include <algorithm>
 #include <cassert>
 #include <cstring>
 #include <map>
-#include <Runtime.h>
 #include <z3.h>
 
 //

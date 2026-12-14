@@ -72,13 +72,14 @@ set(SHARED_RUNTIME_SOURCES
     ${SYMCC_RT_SRC_DIR}/Shadow.cpp
     ${SYMCC_RT_SRC_DIR}/GarbageCollection.cpp
 )
+if(MSVC)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 if(WIN32)
-    list(APPEND SHARED_RUNTIME_SOURCES
-        ${SYMCC_RT_SRC_DIR}/win/LibcWrappers.cpp)
+    list(APPEND SHARED_RUNTIME_SOURCES ${SYMCC_RT_SRC_DIR}/win/LibcWrappers.cpp)
 else()
-    list(APPEND SHARED_RUNTIME_SOURCES
-        ${SYMCC_RT_SRC_DIR}/LibcWrappers.cpp)
+    list(APPEND SHARED_RUNTIME_SOURCES ${SYMCC_RT_SRC_DIR}/LibcWrappers.cpp)
 endif()
 
 # Backends should produce two targets: SymCCRtStatic (static library) and SymCCRtShared (shared library).

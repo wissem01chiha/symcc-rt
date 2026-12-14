@@ -29,24 +29,42 @@
 // matching the libc function's semantics, and finally return the wrapped
 // function's result.
 
+#include "Config.h"
+#include "Runtime.h"
+#include "Shadow.h"
+
+// clang-format off
+#define NOMINMAX
+#include <winsock2.h>
+#include <Windows.h>
+#include <BaseTsd.h>
+// clang-format on
+
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <io.h>
 #include <iostream>
 #include <string>
 #include <variant>
 #include <vector>
-#include <winsock2.h>
-#include "Config.h"
-#include "Shadow.h"
-#include <Runtime.h>
-
-#ifdef _WIN32
-#define fileno _fileno
-#endif
 
 #define SYM(x) x##_symbolized
+
+// MSVC do not provide mode_t
+typedef int mode_t;
+
+typedef SSIZE_T ssize_t;
+
+#define fseeko _fseeki64
+#define fseeko64 _fseeki64
+#define ftello _ftelli64
+#define ftello64 _ftelli64
+
+#define bzero(ptr, n) memset(ptr, 0, n)
+#define bcopy(src, dst, n) memmove(dst, src, n)
+#define bcmp(a, b, n) memcmp(a, b, n)
 
 namespace {
 
@@ -125,11 +143,25 @@ void *SYM(calloc)(size_t nmemb, size_t size) {
 
 void *SYM(mmap64)(void *addr, size_t len, int prot, int flags, int fildes,
                   uint64_t off) {
-  auto *result = mmap64(addr, len, prot, flags, fildes, off);
+
+  HANDLE hFile = (HANDLE)_get_osfhandle(fildes);
+
+  HANDLE hMap =
+      CreateFileMapping(hFile, nullptr, PAGE_READWRITE, 0, 0, nullptr);
+
+  if (!hMap) {
+    _sym_set_return_expression(nullptr);
+    return nullptr;
+  }
+
+  void *result = MapViewOfFile(hMap, FILE_MAP_ALL_ACCESS, (DWORD)(off >> 32),
+                               (DWORD)(off), len);
+
   _sym_set_return_expression(nullptr);
 
-  if (result == MAP_FAILED) // mmap failed
-    return result;
+  if (!result) { // MapViewOfFile failed
+    return nullptr;
+  }
 
   if (fildes == inputFileDescriptor) {
     /* we update the inputOffset only when mmap() is reading from input file
@@ -160,7 +192,8 @@ void *SYM(mmap)(void *addr, size_t len, int prot, int flags, int fildes,
 }
 
 int SYM(open)(const char *path, int oflag, mode_t mode) {
-  auto result = open(path, oflag, mode);
+
+  auto result = _open(path, oflag, mode);
   _sym_set_return_expression(nullptr);
 
   if (result >= 0)
@@ -173,7 +206,7 @@ ssize_t SYM(read)(int fildes, void *buf, size_t nbyte) {
   tryAlternative(buf, _sym_get_parameter_expression(1), SYM(read));
   tryAlternative(nbyte, _sym_get_parameter_expression(2), SYM(read));
 
-  auto result = read(fildes, buf, nbyte);
+  auto result = _read(fildes, buf, nbyte);
   _sym_set_return_expression(nullptr);
 
   if (result < 0)
@@ -206,7 +239,7 @@ ssize_t SYM(read)(int fildes, void *buf, size_t nbyte) {
 // availability we can rely.
 
 uint64_t SYM(lseek64)(int fd, uint64_t offset, int whence) {
-  auto result = lseek64(fd, offset, whence);
+  auto result = _lseeki64(fd, offset, whence);
   _sym_set_return_expression(nullptr);
   if (result == (off_t)-1)
     return result;
@@ -238,17 +271,17 @@ FILE *SYM(fopen)(const char *pathname, const char *mode) {
   _sym_set_return_expression(nullptr);
 
   if (result != nullptr)
-    maybeSetInputFile(pathname, fileno(result));
+    maybeSetInputFile(pathname, _fileno(result));
 
   return result;
 }
 
 FILE *SYM(fopen64)(const char *pathname, const char *mode) {
-  auto *result = fopen64(pathname, mode);
+  auto *result = fopen(pathname, mode);
   _sym_set_return_expression(nullptr);
 
   if (result != nullptr)
-    maybeSetInputFile(pathname, fileno(result));
+    maybeSetInputFile(pathname, _fileno(result));
 
   return result;
 }
@@ -261,7 +294,7 @@ size_t SYM(fread)(void *ptr, size_t size, size_t nmemb, FILE *stream) {
   auto result = fread(ptr, size, nmemb, stream);
   _sym_set_return_expression(nullptr);
 
-  if (fileno(stream) == inputFileDescriptor) {
+  if (_fileno(stream) == inputFileDescriptor) {
     // Reading symbolic input.
     _sym_make_symbolic(ptr, result * size, inputOffset);
     inputOffset += result * size;
@@ -280,7 +313,7 @@ char *SYM(fgets)(char *str, int n, FILE *stream) {
   auto result = fgets(str, n, stream);
   _sym_set_return_expression(_sym_get_parameter_expression(0));
 
-  if (fileno(stream) == inputFileDescriptor) {
+  if (_fileno(stream) == inputFileDescriptor) {
     // Reading symbolic input.
     const auto length = sizeof(char) * strlen(str);
     _sym_make_symbolic(str, length, inputOffset);
@@ -297,7 +330,7 @@ void SYM(rewind)(FILE *stream) {
   rewind(stream);
   _sym_set_return_expression(nullptr);
 
-  if (fileno(stream) == inputFileDescriptor) {
+  if (_fileno(stream) == inputFileDescriptor) {
     inputOffset = 0;
   }
 }
@@ -310,7 +343,7 @@ int SYM(fseek)(FILE *stream, long offset, int whence) {
   if (result == -1)
     return result;
 
-  if (fileno(stream) == inputFileDescriptor) {
+  if (_fileno(stream) == inputFileDescriptor) {
     auto pos = ftell(stream);
     if (pos == -1)
       return -1;
@@ -328,7 +361,7 @@ int SYM(fseeko)(FILE *stream, off_t offset, int whence) {
   if (result == -1)
     return result;
 
-  if (fileno(stream) == inputFileDescriptor) {
+  if (_fileno(stream) == inputFileDescriptor) {
     auto pos = ftello(stream);
     if (pos == -1)
       return -1;
@@ -346,7 +379,7 @@ int SYM(fseeko64)(FILE *stream, uint64_t offset, int whence) {
   if (result == -1)
     return result;
 
-  if (fileno(stream) == inputFileDescriptor) {
+  if (_fileno(stream) == inputFileDescriptor) {
     auto pos = ftello64(stream);
     if (pos == -1)
       return -1;
@@ -363,7 +396,7 @@ int SYM(getc)(FILE *stream) {
     return result;
   }
 
-  if (fileno(stream) == inputFileDescriptor)
+  if (_fileno(stream) == inputFileDescriptor)
     _sym_set_return_expression(_sym_build_zext(
         _sym_get_input_byte(inputOffset++, result), sizeof(int) * 8 - 8));
   else
@@ -379,7 +412,7 @@ int SYM(fgetc)(FILE *stream) {
     return result;
   }
 
-  if (fileno(stream) == inputFileDescriptor)
+  if (_fileno(stream) == inputFileDescriptor)
     _sym_set_return_expression(_sym_build_zext(
         _sym_get_input_byte(inputOffset++, result), sizeof(int) * 8 - 8));
   else
@@ -394,7 +427,7 @@ int SYM(ungetc)(int c, FILE *stream) {
   auto result = ungetc(c, stream);
   _sym_set_return_expression(_sym_get_parameter_expression(0));
 
-  if (fileno(stream) == inputFileDescriptor && result != EOF)
+  if (_fileno(stream) == inputFileDescriptor && result != EOF)
     inputOffset--;
 
   return result;

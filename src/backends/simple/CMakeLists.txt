@@ -23,8 +23,17 @@ set_property(TARGET SymCCRtObj PROPERTY POSITION_INDEPENDENT_CODE 1)
 add_library(SymCCRtShared SHARED $<TARGET_OBJECTS:SymCCRtObj>)
 add_library(SymCCRtStatic STATIC $<TARGET_OBJECTS:SymCCRtObj>)
 
+message(STATUS "Z3_LIBRARIES :${Z3_LIBRARIES}")
+
+
 set(SymCCRtDeps ${Z3_LIBRARIES})
-add_dependencies(SymCCRtObj z3)
+if(WIN32)
+    list(APPEND SymCCRtDeps Ws2_32)
+endif()
+if(NOT Z3_TRUST_SYSTEM_VERSION)
+  add_dependencies(SymCCRtObj z3)
+endif()
+
 
 # Object libraries cannot be linked directly
 # https://gitlab.kitware.com/cmake/cmake/-/issues/18090

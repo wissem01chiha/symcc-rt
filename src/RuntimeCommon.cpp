@@ -13,8 +13,17 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with SymCC. If not, see <https://www.gnu.org/licenses/>.
 
-#include <Runtime.h>
+// note always include Runtime.h before RuntimeCommon.h to expose SymExpr
+// definition for the given runtime
 
+// clang-format off
+#include "Runtime.h"
+#include "RuntimeCommon.h"
+// clang-format on
+
+#include "Config.h"
+#include "GarbageCollection.h"
+#include "Shadow.h"
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -22,11 +31,6 @@
 #include <numeric>
 #include <stdexcept>
 #include <variant>
-
-#include "Config.h"
-#include "GarbageCollection.h"
-#include "RuntimeCommon.h"
-#include "Shadow.h"
 
 namespace {
 

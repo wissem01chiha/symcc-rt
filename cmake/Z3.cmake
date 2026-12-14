@@ -17,7 +17,7 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
 if(Z3_TRUST_SYSTEM_VERSION)
-  find_package(Z3 ${Z3_VERSION} CONFIG REQUIRED)
+  find_package(Z3 ${Z3_VERSION} REQUIRED)
 endif()
 
 include(ExternalProject)
@@ -67,6 +67,10 @@ if(Z3_VERSION VERSION_LESS "4.8.0")
     -DBUILD_JAVA_BINDINGS=OFF
     -DENABLE_TRACING_FOR_NON_DEBUG=FALSE
     -DCMAKE_INSTALL_PREFIX=${Z3_INSTALL_DIR}
+    -DCMAKE_C_FLAGS_DEBUG=/MTd
+    -DCMAKE_CXX_FLAGS_DEBUG=/MTd
+    -DCMAKE_C_FLAGS_RELEASE=/MT
+    -DCMAKE_CXX_FLAGS_RELEASE=/MT
   )
   ExternalProject_Add_Step(
       z3
@@ -99,4 +103,13 @@ else()
     -DZ3_BUILD_DOTNET_BINDINGS=OFF
     -DCMAKE_INSTALL_PREFIX=${Z3_INSTALL_DIR}
   )
+endif()
+
+if(Z3_VERSION VERSION_LESS "4.8.0")
+  set(Z3_FOUND TRUE)
+  set(Z3_LIBRARIES "${Z3_INSTALL_DIR}/lib/libz3.lib")
+  set(Z3_INCLUDE_DIRS "${Z3_INSTALL_DIR}/include")
+  set(Z3_LIBRARY "${Z3_INSTALL_DIR}/lib/libz3.lib")
+elseif(Z3_VERSION VERSION_LESS "4.11.0")
+else()
 endif()
